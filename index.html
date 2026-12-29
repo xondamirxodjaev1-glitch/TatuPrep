@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>TatuPrep — подготовка к поступлению</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#172235;--muted:#68758a;--blue:#315efb;--line:#e6ebf2;--green:#16865b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:#101827;color:white;padding:18px max(20px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-size:22px;font-weight:850;letter-spacing:-.7px}.logo span{color:#82a0ff}
+header small{color:#b9c4d6}.wrap{max-width:1100px;margin:30px auto;padding:0 20px}
+.hero{background:linear-gradient(120deg,#233d9d,#315efb 65%,#6585ff);color:white;border-radius:22px;padding:32px;display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:center}
+.hero h1{font-size:clamp(28px,5vw,43px);line-height:1.1;margin:0 0 12px;letter-spacing:-1.2px}.hero p{color:#e0e7ff;max-width:590px;margin:0 0 20px}
+.pill{display:inline-block;background:#ffffff24;border:1px solid #ffffff45;padding:6px 11px;border-radius:30px;font-size:12px;margin-bottom:13px}
+.statbox{background:#ffffff18;border:1px solid #ffffff35;border-radius:16px;padding:18px}.statbox strong{font-size:34px;display:block}.statbox span{color:#e0e7ff;font-size:13px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:30px 0 14px}.section-head h2{margin:0;font-size:22px}.section-head p{margin:3px 0 0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:19px;box-shadow:0 5px 18px #15294b08}
+.subject{display:flex;align-items:center;gap:12px}.emoji{width:45px;height:45px;border-radius:13px;background:#edf1ff;display:grid;place-items:center;font-size:23px}
+.subject h3{margin:0;font-size:16px}.subject p{margin:2px 0 0;color:var(--muted);font-size:13px}
+button{border:0;border-radius:11px;padding:11px 15px;background:var(--blue);color:white;font-weight:700;cursor:pointer;font-size:14px}
+button.secondary{background:#eef2ff;color:#284bd2}button:disabled{opacity:.45;cursor:not-allowed}
+.card button{width:100%;margin-top:17px}.progress{height:7px;background:#edf0f5;border-radius:9px;overflow:hidden;margin-top:15px}.progress i{display:block;height:100%;background:#315efb;width:0}
+.panel{display:grid;grid-template-columns:1.3fr .7fr;gap:14px;margin-top:16px}.muted{color:var(--muted)}.activity{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:11px 0}.activity:last-child{border:0}
+#quiz{display:none;margin-top:20px}.quiztop{display:flex;justify-content:space-between;gap:10px;align-items:center}.question{font-size:20px;font-weight:750;margin:22px 0 15px}.answers{display:grid;gap:9px}.answer{width:100%;text-align:left;background:#f5f7fc;color:var(--ink);border:1px solid var(--line)}.answer:hover{border-color:#9aafff}.answer.correct{background:#e9f8f0;border-color:#78c9a0}.answer.wrong{background:#fff0ef;border-color:#e9a09b}.feedback{margin-top:14px;padding:12px;border-radius:10px;background:#f3f6fb;display:none}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:35px 15px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:25px}.grid{grid-template-columns:1fr 1fr}.panel{grid-template-columns:1fr}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.wrap{margin:20px auto}.section-head{align-items:start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="logo">Tatu<span>Prep</span></div><small>Бесплатная подготовка к поступлению</small></header>
+<main class="wrap">
+<section class="hero">
+ <div><span class="pill">ТВОЯ ПОДГОТОВКА — ТВОЙ РЕЗУЛЬТАТ</span><h1>Готовься к поступлению<br>уверенно и бесплатно.</h1><p>Изучай предметы, проходи тренировочные тесты и отслеживай свой прогресс. Начни с небольшой ежедневной практики.</p><button onclick="document.getElementById('subjects').scrollIntoView({behavior:'smooth'})">Начать обучение</button></div>
+ <div class="statbox"><strong id="totalScore">0%</strong><span>общий результат тренировок</span><div class="progress"><i id="totalBar"></i></div><p style="margin:12px 0 0;color:#e0e7ff;font-size:13px">Твой прогресс сохраняется в этом браузере.</p></div>
+</section>
+<div class="section-head" id="subjects"><div><h2>Предметы</h2><p>Выбери предмет и проверь свои знания</p></div></div>
+<section class="grid" id="subjectGrid"></section>
+<section id="quiz" class="card">
+ <div class="quiztop"><div><div class="muted" id="quizSubject">Тренировочный тест</div><strong id="questionCount">Вопрос 1</strong></div><button class="secondary" onclick="closeQuiz()">Закрыть</button></div>
+ <div class="progress"><i id="quizBar"></i></div>
+ <div class="question" id="questionText"></div><div class="answers" id="answers"></div>
+ <div class="feedback" id="feedback"></div>
+ <div style="display:flex;justify-content:flex-end;margin-top:15px"><button id="nextBtn" onclick="nextQuestion()" disabled>Следующий вопрос</button></div>
+</section>
+<div class="section-head"><div><h2>Твой учебный кабинет</h2><p>Небольшая статистика на этом устройстве</p></div></div>
+<section class="panel">
+ <div class="card"><h3 style="margin:0 0 8px">Последняя активность</h3><div id="activity"><p class="muted">Пока нет попыток. Пройди первый тест!</p></div></div>
+ <div class="card"><h3 style="margin:0 0 8px">Совет дня</h3><p class="muted" style="margin:0">Лучше заниматься регулярно по 20–30 минут, чем пытаться выучить всё за один вечер. После теста разбирай каждую ошибку.</p></div>
+</section>
+</main>
+<footer>TatuPrep · Образование должно быть доступно каждому.<br>Демонстрационная версия — учебные вопросы пока ограничены.</footer>
+<script>
+const bank=[
+ {id:"math",name:"Математика",icon:"📐",desc:"Логика, алгебра и вычисления",questions:[
+  ["Решите уравнение: 3x + 5 = 20",["x = 5","x = 3","x = 10","x = 15"],0,"3x = 15, поэтому x = 5."],
+  ["Чему равно 15% от 200?",["15","20","30","45"],2,"200 × 0,15 = 30."],
+  ["Найдите значение 2² + 3²",["10","13","25","36"],1,"4 + 9 = 13."]
+ ]},
+ {id:"physics",name:"Физика",icon:"⚛️",desc:"Законы природы и задачи",questions:[
+  ["В каких единицах измеряется сила?",["Джоуль","Ньютон","Ватт","Паскаль"],1,"Единица силы в СИ — ньютон (Н)."],
+  ["Какова скорость при пути 100 м за 20 с?",["2 м/с","4 м/с","5 м/с","20 м/с"],2,"v = s/t = 100/20 = 5 м/с."],
+  ["Как обозначается электрический ток?",["U","R","I","P"],2,"Силу электрического тока обозначают I."]
+ ]},
+ {id:"history",name:"История Узбекистана",icon:"🏛️",desc:"События, личности и даты",questions:[
+  ["В каком году Узбекистан провозгласил независимость?",["1989","1991","1992","1995"],1,"Независимость была провозглашена 31 августа 1991 года."],
+  ["Какой город известен площадью Регистан?",["Бухара","Хива","Самарканд","Термез"],2,"Регистан — историческая площадь Самарканда."],
+  ["Как называется древний город на территории Каракалпакстана, связанный с Хорезмом?",["Топрак-кала","Афросиаб","Коканд","Шахрисабз"],0,"Топрак-кала — древнее городище Хорезма."]
+ ]},
+ {id:"extra",name:"Дополнительная математика",icon:"➗",desc:"Дополнительная практика",questions:[
+  ["Чему равна производная x²?",["x","2x","x²","2"],1,"По правилу степени производная x² равна 2x."],
+  ["Чему равен √144?",["10","11","12","14"],2,"12 × 12 = 144."],
+  ["Решите: 2(x − 3) = 8",["x = 1","x = 4","x = 7","x = 10"],3,"2x − 6 = 8, значит x = 7? Проверка: 2(x−3)=8 → x−3=4 → x=7."]
+ ]},
+ {id:"informatics",name:"Информатика",icon:"💻",desc:"Алгоритмы и цифровые основы",questions:[
+  ["Что означает HTML?",["Язык разметки гипертекста","Язык программирования баз данных","Операционная система","Графический редактор"],0,"HTML — язык разметки гипертекста."],
+  ["Сколько бит в одном байте?",["4","8","16","32"],1,"Один байт содержит 8 бит."],
+  ["Какой тип данных обычно хранит true или false?",["String","Integer","Boolean","Float"],2,"Boolean хранит логические значения true/false."]
+ ]}
+];
+let current=null,index=0,score=0,locked=false;
+const getStats=()=>JSON.parse(localStorage.getItem("tatuprep_stats")||"{}");
+function saveStats(s){localStorage.setItem("tatuprep_stats",JSON.stringify(s))}
+function render(){
+ const stats=getStats();let all=0,done=0;
+ document.getElementById("subjectGrid").innerHTML=bank.map(b=>{
+  const s=stats[b.id]||{correct:0,total:0};all+=s.total;done+=s.correct;
+  const pct=s.total?Math.round(s.correct/s.total*100):0;
+  return `<article class="card"><div class="subject"><div class="emoji">${b.icon}</div><div><h3>${b.name}</h3><p>${b.desc}</p></div></div><div class="progress"><i style="width:${pct}%"></i></div><p class="muted" style="font-size:12px;margin:7px 0 0">Верных ответов: ${s.correct} из ${s.total}</p><button onclick="startQuiz('${b.id}')">Начать тест</button></article>`;
+ }).join("");
+ const pct=all?Math.round(done/all*100):0;document.getElementById("totalScore").textContent=pct+"%";document.getElementById("totalBar").style.width=pct+"%";
+ const recent=JSON.parse(localStorage.getItem("tatuprep_recent")||"[]");
+ document.getElementById("activity").innerHTML=recent.length?recent.slice(0,5).map(x=>`<div class="activity"><span>${x.name}</span><strong>${x.score}/${x.total}</strong></div>`).join(""):'<p class="muted">Пока нет попыток. Пройди первый тест!</p>';
+}
+function startQuiz(id){current=bank.find(x=>x.id===id);index=0;score=0;document.getElementById("quiz").style.display="block";document.getElementById("quiz").scrollIntoView({behavior:"smooth"});showQuestion()}
+function showQuestion(){locked=false;const q=current.questions[index];document.getElementById("quizSubject").textContent=current.name;document.getElementById("questionCount").textContent=`Вопрос ${index+1} из ${current.questions.length}`;document.getElementById("quizBar").style.width=(index/current.questions.length*100)+"%";document.getElementById("questionText").textContent=q[0];document.getElementById("answers").innerHTML=q[1].map((a,i)=>`<button class="answer" onclick="chooseAnswer(${i})">${String.fromCharCode(65+i)}. ${a}</button>`).join("");document.getElementById("feedback").style.display="none";document.getElementById("nextBtn").disabled=true;document.getElementById("nextBtn").textContent=index===current.questions.length-1?"Завершить тест":"Следующий вопрос"}
+function chooseAnswer(n){if(locked)return;locked=true;const q=current.questions[index],buttons=[...document.querySelectorAll(".answer")];buttons[q[2]].classList.add("correct");if(n===q[2])score++;else buttons[n].classList.add("wrong");const f=document.getElementById("feedback");f.style.display="block";f.innerHTML=(n===q[2]?"<strong style='color:var(--green)'>Верно!</strong> ":"<strong>Неверно.</strong> ")+q[3];document.getElementById("nextBtn").disabled=false}
+function nextQuestion(){if(!locked)return;if(index<current.questions.length-1){index++;showQuestion()}else finishQuiz()}
+function finishQuiz(){const stats=getStats(),s=stats[current.id]||{correct:0,total:0};s.correct+=score;s.total+=current.questions.length;stats[current.id]=s;saveStats(stats);let recent=JSON.parse(localStorage.getItem("tatuprep_recent")||"[]");recent.unshift({name:current.name,score,total:current.questions.length});localStorage.setItem("tatuprep_recent",JSON.stringify(recent.slice(0,10)));document.getElementById("questionText").textContent=`Тест завершён: ${score} из ${current.questions.length}`;document.getElementById("answers").innerHTML="";document.getElementById("feedback").style.display="block";document.getElementById("feedback").textContent=score===current.questions.length?"Отличная работа! Все ответы верные.":"Повтори вопросы, в которых ошибся, и попробуй ещё раз.";document.getElementById("nextBtn").textContent="Вернуться к предметам";document.getElementById("nextBtn").disabled=false;document.getElementById("nextBtn").onclick=()=>{document.getElementById("nextBtn").onclick=nextQuestion;closeQuiz();render()};render()}
+function closeQuiz(){document.getElementById("quiz").style.display="none"}
+render();
+</script>
+</body>
+</html>
